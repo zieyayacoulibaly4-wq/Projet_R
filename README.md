@@ -162,4 +162,4 @@ Fichier `ventes.csv` — transactions fictives sur 2 ans.
 
 ## 👤 Auteur
 
-**[Votre Nom]** — L2 Big Data, Session 2026
+COULIBALY Zié Yaya — L2 Big Data, Session 2026

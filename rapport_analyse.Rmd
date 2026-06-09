@@ -1,20 +1,20 @@
 ---
-title: "Analyse des ventes 2024–2025"
+title: "Analyse des ventes 2024-2025"
 author: "COULIBALY Zié Yaya"
 date: "`r format(Sys.Date(), '%d %B %Y')`"
-subtitle: "Projet RStudio · L2 Big Data 2026"
+subtitle: "Projet RStudio - L2 Big Data 2026"
 output:
+  html_document:
+    toc: true
+    toc_float: true
+    df_print: paged
+    theme: flatly
   pdf_document:
     toc: true
     toc_depth: 3
     number_sections: true
     fig_caption: true
     latex_engine: xelatex
-  html_document:
-    toc: true
-    toc_float: true
-    df_print: paged
-    theme: flatly
 bibliography: biblio.bib
 ---
 
@@ -39,7 +39,7 @@ library(scales)
 
 # Introduction
 
-Ce rapport analyse les ventes d'une entreprise fictive sur 2024–2025.
+Ce rapport analyse les ventes d'une entreprise fictive sur 2024-2025.
 Il couvre l'exploration statistique, la modélisation et la visualisation
 [@r_language; @tidyverse_ref].
 
@@ -81,14 +81,16 @@ ventes$quantite      <- as.numeric(ventes$quantite)
 
 # Détection automatique du format de date
 parse_date_auto <- function(x) {
-  fmts <- c("%Y-%m-%d","%d/%m/%Y","%d-%m-%Y","%m/%d/%Y","%Y/%m/%d","%d.%m.%Y")
+  fmts <- c("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%m/%d/%Y", "%Y/%m/%d", "%d.%m.%Y")
   for (f in fmts) {
-    d <- tryCatch(as.Date(x, format = f), warning = function(w) as.Date(NA),
-                  error = function(e) as.Date(NA))
+    d <- tryCatch(as.Date(x, format = f),
+                  warning = function(w) as.Date(NA),
+                  error   = function(e) as.Date(NA))
     if (sum(!is.na(d)) > length(d) * 0.9) return(d)
   }
   as.Date(x)
 }
+
 ventes$date      <- parse_date_auto(ventes$date)
 ventes$categorie <- factor(ventes$categorie)
 ventes$region    <- factor(ventes$region)
@@ -130,13 +132,13 @@ date_max <- max(ventes$date, na.rm = TRUE)
 
 kable(
   data.frame(
-    Indicateur = c("Transactions", "CA total", "CA moyen", "Clients", "Période"),
+    Indicateur = c("Transactions", "CA total", "CA moyen", "Clients", "Periode"),
     Valeur = c(
       format(nrow(ventes), big.mark = " "),
-      paste0(format(round(ca_total, 0), big.mark = " "), " €"),
-      paste0(format(round(ca_moyen, 2), nsmall = 2), " €"),
+      paste0(format(round(ca_total, 0), big.mark = " "), " EUR"),
+      paste0(format(round(ca_moyen, 2), nsmall = 2), " EUR"),
       n_cli,
-      paste0(format(date_min, "%d/%m/%Y"), " → ", format(date_max, "%d/%m/%Y"))
+      paste0(format(date_min, "%d/%m/%Y"), " -> ", format(date_max, "%d/%m/%Y"))
     )
   ),
   caption = "KPI principaux"
@@ -153,7 +155,7 @@ kable(
 kw <- kruskal.test(ca ~ as.factor(mois), data = ventes)
 cat(sprintf("chi2=%.2f | df=%d | p=%.6f\n",
             kw$statistic, kw$parameter, kw$p.value))
-if (kw$p.value < 0.05) cat("→ Saisonnalité significative détectée\n")
+if (kw$p.value < 0.05) cat("-> Saisonnalité significative détectée\n")
 
 ventes %>%
   filter(!is.na(mois)) %>%
@@ -163,9 +165,9 @@ ventes %>%
   geom_line(color = "#4575b4", linewidth = 1.2) +
   geom_point(size = 3, color = "#d73027") +
   scale_x_continuous(breaks = 1:12) +
-  scale_y_continuous(labels = comma_format(suffix = " €")) +
+  scale_y_continuous(labels = comma_format(suffix = " EUR")) +
   theme_minimal() +
-  labs(title = "CA moyen par mois", x = "Mois", y = "CA moyen (€)")
+  labs(title = "CA moyen par mois", x = "Mois", y = "CA moyen (EUR)")
 ```
 
 ## Régression linéaire multiple (Q3)
@@ -173,7 +175,7 @@ ventes %>%
 ```{r regression}
 modele <- lm(ca ~ categorie + region + promotion, data = ventes)
 summary(modele)
-cat(sprintf("\nR² = %.4f — le modèle explique %.1f%% de la variance du CA.\n",
+cat(sprintf("\nR2 = %.4f - le modele explique %.1f%% de la variance du CA.\n",
             summary(modele)$r.squared,
             summary(modele)$r.squared * 100))
 ```
@@ -197,28 +199,28 @@ clients$cluster <- paste0("G", cutree(cah, k = 4))
 
 # Dendrogramme
 plot(cah,
-     labels   = FALSE,
-     hang     = -1,
-     main     = "Dendrogramme CAH — Clients",
-     xlab     = paste0(nrow(clients), " clients"),
-     sub      = "Méthode : Ward D2",
-     ylab     = "Hauteur")
+     labels = FALSE,
+     hang   = -1,
+     main   = "Dendrogramme CAH - Clients",
+     xlab   = paste0(nrow(clients), " clients"),
+     sub    = "Methode : Ward D2",
+     ylab   = "Hauteur")
 rect.hclust(cah, k = 4,
-            border = c("blue","red","green","orange"))
+            border = c("blue", "red", "green", "orange"))
 legend("topright",
        legend = paste0("G", 1:4),
-       fill   = c("blue","red","green","orange"),
+       fill   = c("blue", "red", "green", "orange"),
        bty    = "n", cex = 0.85)
 
 # Tableau des profils
 clients %>%
   group_by(cluster) %>%
   summarise(
-    n        = n(),
-    ca_moy   = round(mean(ca_total,  na.rm = TRUE), 0),
-    achats   = round(mean(n_achats,  na.rm = TRUE), 1),
+    n         = n(),
+    ca_moy    = round(mean(ca_total,  na.rm = TRUE), 0),
+    achats    = round(mean(n_achats,  na.rm = TRUE), 1),
     diversite = round(mean(diversite, na.rm = TRUE), 2),
-    .groups  = "drop"
+    .groups   = "drop"
   ) %>%
   kable(caption = "Profil des clusters") %>%
   kable_styling(full_width = FALSE,
@@ -236,16 +238,15 @@ res_pca <- prcomp(mat_acp, scale. = TRUE)
 var_exp <- round(summary(res_pca)$importance[2, 1:2] * 100, 1)
 
 # Biplot manuel avec ggplot2
-scores <- as.data.frame(res_pca$x[, 1:2])
-scores$region <- ventes$region[match(rownames(scores),
-                                     rownames(na.omit(
-                                       ventes %>% select(where(is.numeric)))))]
+scores        <- as.data.frame(res_pca$x[, 1:2])
+idx_complets  <- as.integer(rownames(na.omit(ventes %>% select(where(is.numeric)))))
+scores$region <- ventes$region[idx_complets]
 
-ggplot(scores, aes(x = PC1, y = PC2)) +
-  geom_point(alpha = 0.4, size = 1.2, color = "#4575b4") +
+ggplot(scores, aes(x = PC1, y = PC2, color = region)) +
+  geom_point(alpha = 0.4, size = 1.2) +
   theme_minimal() +
   labs(
-    title = "ACP — Projection des individus (PC1 × PC2)",
+    title = "ACP - Projection des individus (PC1 x PC2)",
     x = paste0("PC1 (", var_exp[1], "% de variance)"),
     y = paste0("PC2 (", var_exp[2], "% de variance)")
   )
@@ -263,16 +264,15 @@ ventes %>%
   ggplot(aes(x = annee_mois, y = ca, fill = categorie)) +
   geom_bar(stat = "identity") +
   scale_fill_viridis_d() +
-  scale_y_continuous(labels = comma_format(suffix = " €")) +
+  scale_y_continuous(labels = comma_format(suffix = " EUR")) +
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 7)) +
-  labs(title = "CA mensuel par catégorie", x = "Mois", y = "CA (€)")
+  labs(title = "CA mensuel par categorie", x = "Mois", y = "CA (EUR)")
 ```
 
 ## Boxplot prix par catégorie (Q7)
 
 ```{r boxplot-prix, fig.height=6}
-# Exclure les niveaux vides
 ventes_ok <- ventes %>%
   filter(as.character(categorie) != "",
          as.character(region)    != "",
@@ -288,11 +288,11 @@ ggplot(ventes_ok,
   geom_boxplot(alpha = 0.8, outlier.size = 0.8) +
   facet_wrap(~region, ncol = 2) +
   scale_fill_manual(values = c("Non" = "#4575b4", "Oui" = "#d73027")) +
-  scale_y_continuous(labels = comma_format(suffix = " €")) +
+  scale_y_continuous(labels = comma_format(suffix = " EUR")) +
   theme_minimal() +
   labs(
-    title = "Prix unitaire par catégorie, région et promotion",
-    x = "Catégorie", y = "Prix (€)"
+    title = "Prix unitaire par categorie, region et promotion",
+    x = "Categorie", y = "Prix (EUR)"
   )
 ```
 
@@ -300,26 +300,25 @@ ggplot(ventes_ok,
 
 ```{r correlogramme, fig.height=4.5}
 mat_cor <- cor(
-  ventes[, c("prix_unitaire","quantite","ca","mois")],
+  ventes[, c("prix_unitaire", "quantite", "ca", "mois")],
   use = "complete.obs"
 )
 ggcorrplot(mat_cor,
-  method = "circle",
-  type   = "lower",
-  lab    = TRUE,
-  lab_size = 3.5,
-  colors = c("#d73027","white","#4575b4"),
-  title  = "Corrélogramme des variables quantitatives"
-)
+           method   = "circle",
+           type     = "lower",
+           lab      = TRUE,
+           lab_size = 3.5,
+           colors   = c("#d73027", "white", "#4575b4"),
+           title    = "Correlogramme des variables quantitatives")
 ```
 
 ## Heatmap jour × mois (Q10)
 
 ```{r heatmap, fig.height=4}
-jours  <- c("lundi","mardi","mercredi","jeudi",
-            "vendredi","samedi","dimanche")
-mois_l <- c("Jan","Fév","Mar","Avr","Mai","Jun",
-            "Jul","Aoû","Sep","Oct","Nov","Déc")
+jours  <- c("lundi", "mardi", "mercredi", "jeudi",
+            "vendredi", "samedi", "dimanche")
+mois_l <- c("Jan", "Fev", "Mar", "Avr", "Mai", "Jun",
+            "Jul", "Aou", "Sep", "Oct", "Nov", "Dec")
 
 ventes$jour   <- factor(tolower(weekdays(ventes$date)), levels = rev(jours))
 ventes$mois_l <- factor(mois_l[ventes$mois], levels = mois_l)
@@ -333,7 +332,7 @@ ventes %>%
   geom_text(aes(label = round(ca_moy, 0)),
             size = 2.8, color = "white", fontface = "bold") +
   scale_fill_viridis_c(option = "C",
-                       labels = comma_format(suffix = " €")) +
+                       labels = comma_format(suffix = " EUR")) +
   theme_minimal() +
   labs(
     title = "Heatmap CA moyen par jour et mois",
@@ -344,23 +343,23 @@ ventes %>%
 
 # Conclusion
 
-L'analyse des ventes sur la période 2024–2025 a permis de dégager plusieurs
+L'analyse des ventes sur la période 2024-2025 a permis de dégager plusieurs
 enseignements majeurs :
 
 - **Saisonnalité** : Le test de Kruskal-Wallis confirme une variation significative
-  du CA selon les mois (p < 0,05), avec des pics identifiables guident la
+  du CA selon les mois (p < 0,05), avec des pics identifiables guidant la
   planification des stocks et des campagnes marketing.
 
 - **Facteurs de performance** : La régression linéaire met en évidence l'influence
   significative de la catégorie de produit et du statut promotionnel sur le CA.
   La région n'est pas un facteur significatif.
 
-- **Segmentation clients** : La CAH à 4 groupes révèle des profils distincts —
-  des clients occasionnels à faible panier (G1) aux clients fidèles à fort CA (G3) —
+- **Segmentation clients** : La CAH à 4 groupes révèle des profils distincts,
+  des clients occasionnels à faible panier (G1) aux clients fidèles à fort CA (G3),
   constituant un levier stratégique pour la personnalisation des offres.
 
 - **Corrélations** : Le prix unitaire est fortement corrélé au CA (r = 0,81),
-  tandis que la quantité est légèrement négativement corrélée au prix (r = --0,35).
+  tandis que la quantité est légèrement négativement corrélée au prix (r = -0,35).
 
 Ces résultats illustrent la valeur des méthodes de *data science* appliquées à
 l'analyse commerciale et ouvrent des perspectives pour des modèles prédictifs
